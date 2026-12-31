@@ -24,8 +24,8 @@ function smash(p) {
   pop(pick(['Crash!', 'Oops!', 'Smash!']), p, 1.1); p.state = 'gone'; p.wait = 45; p.root.visible = false; score('pots'); complain(pick(['My flowers!', 'Hey, kitty!', 'Not again!']), p, h => !h.keeper || dist(h, p) < 6);
 }
 /* ---------- a ball to chase ---------- */
-export function kick(b, vx, vz, vy) { b.vx = vx; b.vz = vz; b.vy = vy; b.touch = .25; sfx.kick(); }
-export const robbed = f => complain(pick(['Hey! My fish!', 'Come back here!', 'Thief!']), f, h => h.keeper);
+export function kick(b, vx, vz, vy) { b.vx = vx; b.vz = vz; b.vy = vy; b.touch = .25; sfx.kick(); score('kicks'); }
+export function robbed(f) { score('steals'); complain(pick(['Hey! My fish!', 'Come back here!', 'Thief!']), f, h => h.keeper); }
 
 export function updateProps(dt) {
   for (const p of pots) {

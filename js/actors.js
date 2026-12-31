@@ -12,7 +12,12 @@ export const COATS = {
   midnight: { name: 'Midnight', base: '#3a3745', dark: '#3a3745', belly: '#575366', eye: '#ffd93f', fur: 'plain', collar: '#e0506a', voice: .85 },
   smoky: { name: 'Smoky', base: '#98a3b1', dark: '#6a7584', belly: '#f0f3f5', eye: '#ffc23f', fur: 'tabby', collar: '#8f63c5', voice: .95 },
   patches: { name: 'Patches', base: '#fdf6ea', dark: '#ea8b40', belly: '#fffdf8', eye: '#5bb4e8', fur: 'calico', collar: '#2f9a86', voice: 1.12 },
-  cocoa: { name: 'Cocoa', base: '#f2e3c9', dark: '#5f4638', belly: '#fbf1de', eye: '#4fb0f0', fur: 'points', collar: '#e0506a', voice: 1.2 }
+  cocoa: { name: 'Cocoa', base: '#f2e3c9', dark: '#5f4638', belly: '#fbf1de', eye: '#4fb0f0', fur: 'points', collar: '#e0506a', voice: 1.2 },
+  // From the shop
+  bubblegum: { name: 'Bubblegum', price: 80, base: '#ff9ecb', dark: '#ee6aa9', belly: '#fff0f7', eye: '#6fd6e8', fur: 'tabby', collar: '#8f63c5', voice: 1.3 },
+  snowtiger: { name: 'Snow Tiger', price: 120, base: '#fafaf6', dark: '#3b3f4c', belly: '#ffffff', eye: '#5bc0f0', fur: 'tabby', collar: '#3f86d6', voice: .75 },
+  galaxy: { name: 'Galaxy', price: 200, base: '#5145b5', dark: '#e76fd3', belly: '#8d84e8', eye: '#7dffe0', fur: 'calico', collar: '#ffd34d', voice: 1.05 },
+  golden: { name: 'Golden', price: 300, base: '#ffcb3d', dark: '#e59a10', belly: '#fff4c8', eye: '#4fae5a', fur: 'tabby', collar: '#e0506a', voice: .95 }
 };
 export const RIVALS = [
   { name: 'Boots', base: '#54525e', dark: '#54525e', belly: '#ffffff', eye: '#a6da55', fur: 'plain', hp: 4, voice: .9 },
@@ -111,8 +116,10 @@ export function poseCat(cat, dt, speed, mode, time, act = {}) {
 /* ---------- things to wear, unlocked with yarn ---------- */
 export const HATS = {
   none: { name: 'No hat' }, bow: { name: 'Bow', yarn: 2 }, party: { name: 'Party hat', yarn: 4 }, shades: { name: 'Shades', yarn: 7 },
-  flowers: { name: 'Flowers', yarn: 10 }, wizard: { name: 'Wizard', yarn: 13 }, crown: { name: 'Crown', won: 6 }
+  flowers: { name: 'Flowers', yarn: 10 }, wizard: { name: 'Wizard', yarn: 13 }, crown: { name: 'Crown', won: 6 },
+  cowboy: { name: 'Cowboy', price: 60 }, pirate: { name: 'Pirate', price: 90 }, headphones: { name: 'Headphones', price: 100 }, unicorn: { name: 'Unicorn', price: 120 }
 };
+const ARC = new THREE.TorusGeometry(1, .09, 7, 20, Math.PI);
 export function wear(cat, kind) {
   cat.hat.clear(); if (!HATS[kind] || kind === 'none') return;
   make(cat.hat, b => {
@@ -121,6 +128,10 @@ export function wear(cat, kind) {
     if (kind === 'shades') { for (const s of [-1, 1]) { b.cyl(s * .12, .07, .3, .1, .03, '#1d1a26', 18, 1, Math.PI / 2); b.box(s * .255, .085, .17, .02, .03, .28, '#1d1a26', s * .28); b.box(s * .1, .1, .318, .05, .015, .005, '#8fa3c5', 0, 0, .6); } b.box(0, .09, .305, .08, .028, .025, '#1d1a26'); }
     if (kind === 'flowers') for (let i = 0; i < 11; i++) { const t = i / 11 * Math.PI * 2, x = Math.cos(t) * .215, z = .02 + Math.sin(t) * .19; b.ball(x, .235, z, .066, .05, .066, ['#ff7f9e', '#ffffff', '#ffd34d', '#b78cff'][i % 4], 8); b.ball(x * 1.12, .265, z * 1.12, .027, .027, .027, '#ffb52e', 6); }
     if (kind === 'wizard') { b.cyl(0, .275, .02, .29, .03, '#5a3fa8', 22); b.cone(0, .52, .02, .175, .5, '#6b4cc4', 16); b.cyl(0, .315, .02, .172, .06, '#ffd34d', 16, .94); for (const [x, y, z] of [[.07, .46, .11], [-.08, .52, .08], [.02, .61, .07]]) b.ball(x, y, z, .025, .025, .02, '#ffe680', 6); }
+    if (kind === 'cowboy') { b.cyl(0, .275, .02, .33, .03, '#a8693a', 24); b.cyl(0, .37, .02, .19, .19, '#b97643', 18, .82); b.cyl(0, .3, .02, .195, .045, '#5f3a22', 18); b.ball(0, .3, .21, .03, .03, .015, '#ffd34d', 8); }
+    if (kind === 'pirate') { b.ball(0, .3, .02, .33, .12, .17, '#2c2934', 20); b.ball(0, .36, .02, .2, .13, .15, '#2c2934', 16); b.ball(0, .34, .165, .05, .05, .025, '#fff6e6', 10); for (const s of [-1, 1]) b.box(0, .335, .18, .15, .02, .015, '#fff6e6', 0, 0, s * .6); b.cyl(-.12, .07, .3, .09, .03, '#1d1a26', 16, 1, Math.PI / 2); b.box(-.04, .17, .265, .4, .02, .015, '#1d1a26', 0, 0, -.5); }
+    if (kind === 'headphones') { b.add(ARC, 0, .06, .03, .31, .31, .31, '#39425a'); for (const s of [-1, 1]) { b.cyl(s * .3, .05, .03, .11, .08, '#e0506a', 18, 1, 0, Math.PI / 2); b.cyl(s * .35, .05, .03, .06, .03, '#ffd34d', 14, 1, 0, Math.PI / 2); } }
+    if (kind === 'unicorn') { b.cone(0, .4, .17, .055, .36, 0, 14, .35, 0, 0, (x, y) => Math.sin(y * 26 + x * 3) > 0 ? '#ffd34d' : '#fff3c4'); for (const [x, c] of [[-.12, '#ff7fb0'], [-.06, '#ffd34d'], [.06, '#7fd6f5'], [.12, '#b78cff']]) b.ball(x, .25, .13, .05, .045, .05, c, 9); }
     if (kind === 'crown') { b.cyl(0, .3, .02, .155, .1, '#ffcf3f', 16, 1.08); for (let i = 0; i < 7; i++) { const t = i / 7 * Math.PI * 2; b.cone(Math.cos(t) * .145, .4, .02 + Math.sin(t) * .145, .045, .13, '#ffcf3f', 5); b.ball(Math.cos(t) * .16, .3, .02 + Math.sin(t) * .16, .024, .024, .024, i % 2 ? '#e8405e' : '#3fa7e8', 6); } }
   });
 }

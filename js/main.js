@@ -12,6 +12,7 @@ import { buildTown, updatePeople, updateCars } from './town.js';
 import { buildCritters, updateBirds, updateFish, updateMice, updateDogs } from './critters.js';
 import { buildProps, updateProps } from './props.js';
 import { buildRivals, updateRivals } from './rivals.js';
+import { startRewards, owns, drawRewards, updateRewards, dailyPresent } from './rewards.js';
 import { QUESTS, buildArrow, updateArrow, buildMap, updateMap, updateFoe, drawHud } from './quests.js';
 
 const $ = id => document.getElementById(id);
@@ -20,7 +21,7 @@ renderer.shadowMap.enabled = true;
 const scene = G.scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(58, 1, .2, 500);
 const sharpest = Math.min(devicePixelRatio || 1, 1.75);
 let sharpness = sharpest, screen = 'start';
-function resize() { renderer.setPixelRatio(sharpness); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); if (screen === 'pause') renderer.render(scene, cam); }
+function resize() { renderer.setPixelRatio(sharpness); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); if (screen === 'pause' || screen === 'rewards') renderer.render(scene, cam); }
 
 buildWorld(scene); buildSky(scene); buildFx(scene); buildArrow(scene); buildMap();
 buildTown(scene); buildCritters(scene); buildProps(scene); buildRivals(scene); dressCat();
@@ -65,18 +66,21 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame); const real = (now - last) / 1000, dt = clamp(real, 0, .05); last = now; if (document.hidden) return;
   keepUp(real);
-  if (screen === 'pause') return;
+  if (screen === 'pause' || screen === 'rewards') return;
   advance(dt); drawPlayer(dt); if (G.playing) followCat(dt); else showOff();
   updateSky(cam.position); updateArrow(dt, cam); updateFx(dt, cam); renderer.render(scene, cam);
-  if (G.playing) { updateMap(dt); updateFoe(); updateMusic(dt); $('bZoom').classList.toggle('wait', P.zoomWait > 0); }
+  if (G.playing) { updateMap(dt); updateFoe(); updateRewards(); updateMusic(dt); $('bZoom').classList.toggle('wait', P.zoomWait > 0); }
 }
 
 /* ---------- menus ---------- */
 function show(name) {
   screen = name; G.playing = name === 'play'; if (name === 'start') { goHome(); P.yaw = 0; }
-  $('start').hidden = name !== 'start'; $('pause').hidden = name !== 'pause'; $('hud').hidden = name !== 'play' && name !== 'pause'; document.body.dataset.screen = name; letGo(); }
+  $('start').hidden = name !== 'start'; $('pause').hidden = name !== 'pause'; $('rewards').hidden = name !== 'rewards'; $('hud').hidden = name !== 'play' && name !== 'pause'; document.body.dataset.screen = name; letGo();
+}
+let cameFrom = 'start';
+function rewards() { unlock(); cameFrom = screen; show('rewards'); drawRewards(); }
 function play() {
-  unlock(); goHome(); show('play'); drawHud(); hooks.progress(); sfx.meow(COATS[S.coat].voice); const q = QUESTS[S.quest];
+  unlock(); goHome(); show('play'); drawHud(); dailyPresent(); hooks.progress(); sfx.meow(COATS[S.coat].voice); const q = QUESTS[S.quest];
   if (q) setTimeout(() => banner(q.text, S.quest ? 'Welcome back! Follow the yellow arrow' : 'Follow the yellow arrow, then tap Meow', 3600), 500);
   $('hintMove').hidden = $('hintLook').hidden = S.quest > 0 || !matchMedia('(pointer: coarse)').matches;
 }
@@ -84,11 +88,11 @@ function pause() { if (screen !== 'play') return; show('pause'); save(); labels(
 function labels() { $('sound').textContent = 'Sound: ' + (S.sound ? 'on' : 'off'); $('music').textContent = 'Music: ' + (S.music ? 'on' : 'off'); $('reset').textContent = 'Start over'; }
 setupControls({ jump, paw, meow, zoom, pause });
 
-const swatch = c => `linear-gradient(120deg, ${c.base} 52%, ${c.fur === 'plain' ? c.eye : c.dark} 52%)`, HATICON = { none: '🐱', bow: '🎀', party: '🥳', shades: '😎', flowers: '🌸', wizard: '🧙', crown: '👑' };
+const swatch = c => `linear-gradient(120deg, ${c.base} 52%, ${c.fur === 'plain' ? c.eye : c.dark} 52%)`, HATICON = { none: '🐱', bow: '🎀', party: '🥳', shades: '😎', flowers: '🌸', wizard: '🧙', crown: '👑', cowboy: '🤠', pirate: '🏴‍☠️', headphones: '🎧', unicorn: '🦄' };
 const unlocked = k => S.yarn.length >= (HATS[k].yarn || 0) && S.won.length >= (HATS[k].won || 0);
 function wardrobe() {
-  $('coats').replaceChildren(...Object.entries(COATS).map(([k, c]) => { const b = document.createElement('button'), i = document.createElement('i'); b.className = 'card' + (k === S.coat ? ' sel' : ''); i.style.background = swatch(c); b.append(i, c.name); b.onclick = () => { unlock(); S.coat = k; dressCat(); P.meow = .5; sfx.meow(c.voice, .35); save(); wardrobe(); }; return b; }));
-  $('hats').replaceChildren(...Object.entries(HATS).map(([k, h]) => {
+  $('coats').replaceChildren(...Object.entries(COATS).filter(([k, c]) => !c.price || owns('coat', k)).map(([k, c]) => { const b = document.createElement('button'), i = document.createElement('i'); b.className = 'card' + (k === S.coat ? ' sel' : ''); i.style.background = swatch(c); b.append(i, c.name); b.onclick = () => { unlock(); S.coat = k; dressCat(); P.meow = .5; sfx.meow(c.voice, .35); save(); wardrobe(); }; return b; }));
+  $('hats').replaceChildren(...Object.entries(HATS).filter(([k, h]) => !h.price || owns('hat', k)).map(([k, h]) => {
     const b = document.createElement('button'), open = unlocked(k); b.className = 'card' + (k === S.hat ? ' sel' : '') + (open ? '' : ' locked'); b.setAttribute('aria-label', h.name); b.append(HATICON[k]);
     if (!open) { const s = document.createElement('small'); s.textContent = h.won ? '🚩' + h.won : '🧶' + h.yarn; b.append(s); }
     b.onclick = () => { unlock(); if (!open) { tell(h.won ? `Win all ${h.won} territories to wear the crown` : `Find ${h.yarn} balls of yarn to unlock: ${h.name}`); return; } S.hat = k; wear(P.cat, k); sfx.coin(); save(); wardrobe(); }; return b;
@@ -100,6 +104,10 @@ async function share(button) {
   try { if (navigator.share) await navigator.share({ title: 'Cat City', text: 'Be a cat! Climb trees, catch fish and rule the city.', url }); else { await navigator.clipboard.writeText(url); button.textContent = 'Link copied'; setTimeout(() => { button.textContent = was; }, 1800); } } catch { /* closed without sharing */ }
 }
 $('play').onclick = play; $('pauseb').onclick = pause; $('share').onclick = e => share(e.currentTarget); $('share2').onclick = e => share(e.currentTarget);
+$('prizes').onclick = $('prizes2').onclick = rewards; 
+// On touch as well as on click, because a browser spends the first tap on stopping a list that is still gliding.
+for (const [id, tab] of [['tabStars', 'stars'], ['tabShop', 'shop']]) $(id).onpointerdown = $(id).onclick = () => drawRewards(tab);
+$('rewardsBack').onclick = () => { if (cameFrom === 'start') wardrobe(); show(cameFrom); if (cameFrom === 'pause') { labels(); drawHud(); drawPlayer(.016); renderer.render(scene, cam); } };
 $('resume').onclick = () => { unlock(); show('play'); };
 $('sound').onclick = () => { S.sound = !S.sound; unlock(); save(); labels(); }; $('music').onclick = () => { S.music = !S.music; save(); labels(); };
 $('looks').onclick = () => { clearPops(); clearBanners(); wardrobe(); show('start'); };
@@ -113,5 +121,5 @@ $('tip').textContent = tipText; $('tip').hidden = !tipText; $('silent').hidden =
 // Keep a copy on the device, so the game also works with no internet.
 if ('serviceWorker' in navigator && (!/^(localhost|127\.)/.test(location.hostname) || location.search.includes('offline'))) navigator.serviceWorker.register('sw.js').catch(() => { });
 
-wardrobe(); labels(); advance(0); show('start'); $('play').disabled = false; $('play').textContent = 'Play'; window.catCityReady = true; requestAnimationFrame(frame);
+startRewards(); wardrobe(); labels(); advance(0); show('start'); $('play').disabled = false; $('play').textContent = 'Play'; window.catCityReady = true; requestAnimationFrame(frame);
 export { cam, renderer, followCat, play };

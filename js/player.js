@@ -2,7 +2,8 @@
 import * as THREE from './vendor/three.module.min.js';
 import { P, S, G, HOME, MAX_HP, hooks, score, clamp, dist, ease, turn, angle, heading, pick } from './state.js';
 import { floorAt, pushOut, trees, napSpots } from './world.js';
-import { COATS, makeCat, poseCat, wear } from './actors.js';
+import { COATS, HATS, makeCat, poseCat, wear } from './actors.js';
+import { TRAILS, owns } from './rewards.js';
 import { look, steer } from './controls.js';
 import { pop, puff, banner } from './fx.js';
 import { sfx } from './audio.js';
@@ -16,7 +17,8 @@ let wish = 0, dust = 0, lastYaw = 0, boxTime = 0, snore = 0, stuck = 0;
 
 export function dressCat() {
   if (P.cat) G.scene.remove(P.cat.root);
-  if (!COATS[S.coat]) S.coat = 'ginger';
+  if (!COATS[S.coat] || COATS[S.coat].price && !owns('coat', S.coat)) S.coat = 'ginger';
+  if (!HATS[S.hat] || HATS[S.hat].price && !owns('hat', S.hat)) S.hat = 'none';
   P.cat = makeCat(COATS[S.coat]); wear(P.cat, S.hat); G.scene.add(P.cat.root);
 }
 export function goHome() { drop(); Object.assign(P, HOME, { vx: 0, vy: 0, vz: 0, speed: 0, mode: 'ground', on: null, tree: null, box: null, air: 0, lift: 0, idle: 0 }); lastYaw = P.yaw; look.yaw = HOME.yaw; look.pitch = .3; }
@@ -136,14 +138,16 @@ function walking(dt, push, dx, dz) {
     if (landed && fall < -6 && floor.y > -.1) { sfx.land(); puff(P.x, floor.y, P.z, ['#fff6e6', '#e9dfce'], { n: 8, speed: 3, up: .8 }); }
     if (floor.y < -.1 && !wet) { sfx.splash(); pop('Brrr!', P); puff(P.x, .2, P.z, ['#8fdcf0', '#fff'], { n: 16, speed: 3, up: 4 }); }
     P.lift = landed && fall < -3 ? 0 : clamp(P.lift + P.y - floor.y, -.8, .6); P.y = floor.y; P.vy = 0; P.mode = 'ground'; P.air = 0; P.on = floor.on;
-    if (P.on && P.on.bouncy && landed) { P.vy = wish > 0 ? 20 : 17.5; wish = 0; P.mode = 'air'; P.air = 1; P.lift = 0; sfx.boing(); pop('Boing!', P); }
+    if (P.on && P.on.bouncy && landed) { P.vy = wish > 0 ? 20 : 17.5; wish = 0; P.mode = 'air'; P.air = 1; P.lift = 0; sfx.boing(); pop('Boing!', P); score('bounces'); }
   } else { P.air += dt; if (P.air > .12) { P.mode = 'air'; P.on = null; } }
 
   if (push > .3 && P.noClimb <= 0 && P.lunge <= 0) for (const T of trees) {
     const d = dist(T, P); if (d > T.r + .7 || P.y > T.top - 2.4 || (dx * (T.x - P.x) + dz * (T.z - P.z)) / d < .5) continue;
     Object.assign(P, { mode: 'climb', tree: T, on: null, x: T.x + (P.x - T.x) / d * (T.r + .1), z: T.z + (P.z - T.z) / d * (T.r + .1), y: Math.max(P.y, .5), vy: 0, lift: 0 }); stuck = 0; break;
   }
-  dust -= dt; if (dust < 0 && P.mode === 'ground' && P.speed > (wet ? 1 : 7)) { dust = P.zoom > 0 ? .04 : .11; puff(P.x - Math.sin(P.yaw) * .5, P.y + .05, P.z - Math.cos(P.yaw) * .5, wet ? ['#8fdcf0', '#fff'] : P.zoom > 0 ? ['#ffd93f', '#fff', '#ff9d4d'] : ['#f6eedd', '#e2d7c2'], { n: 1, speed: .6, up: wet ? 2.5 : 1.1, size: P.zoom > 0 ? .15 : .12, life: .5, gravity: wet ? 7 : .5 }); }
+  const trail = !wet && TRAILS[S.trail];
+  dust -= dt; if (trail && dust < 0 && P.speed > 4) { dust = .05; puff(P.x - Math.sin(P.yaw) * .5, P.y + .2, P.z - Math.cos(P.yaw) * .5, trail.colors, { n: 2, speed: .7, up: .9, size: .13, life: .9, gravity: trail.gravity, bright: true }); }
+  if (dust < 0 && P.mode === 'ground' && P.speed > (wet ? 1 : 7)) { dust = P.zoom > 0 ? .04 : .11; puff(P.x - Math.sin(P.yaw) * .5, P.y + .05, P.z - Math.cos(P.yaw) * .5, wet ? ['#8fdcf0', '#fff'] : P.zoom > 0 ? ['#ffd93f', '#fff', '#ff9d4d'] : ['#f6eedd', '#e2d7c2'], { n: 1, speed: .6, up: wet ? 2.5 : 1.1, size: P.zoom > 0 ? .15 : .12, life: .5, gravity: wet ? 7 : .5 }); }
 }
 
 // If it fits, I sits.

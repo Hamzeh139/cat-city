@@ -40,6 +40,7 @@
   <button class="act" id="bMeow"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 2l5 4a12 12 0 0 1 8 0l5-4 1 9c1 7-4 11-10 11S1 18 2 11zM8 10a1.6 2 0 1 0 .01 0zM16 10a1.6 2 0 1 0 .01 0zM12 14.5c-1.5 0-2 1-2 2s.8 2.5 2 2.5 2-1.5 2-2.5-.5-2-2-2z"/></svg>Meow</button>
   <button class="act" id="bPaw"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="17" rx="6" ry="5"/><ellipse cx="3.8" cy="11" rx="2.3" ry="3"/><ellipse cx="9" cy="6" rx="2.4" ry="3.3"/><ellipse cx="15" cy="6" rx="2.4" ry="3.3"/><ellipse cx="20.2" cy="11" rx="2.3" ry="3"/></svg>Paw</button>
   <button class="act" id="bJump"><svg viewBox="0 0 24 24"><path d="M12 2 22 13h-6v9H8v-9H2z"/></svg>Jump</button>
+  <div id="toast" class="card" role="status"></div>
   <div id="banner" class="card" role="status"></div>
 </div>
 
@@ -47,7 +48,7 @@
   <h1>Cat City</h1>
   <div class="row" id="coats"></div>
   <div class="row" id="hats"></div>
-  <div class="row"><button id="play" class="go" disabled>Loading…</button><button id="share" class="card side">Share</button></div>
+  <div class="row"><button id="play" class="go" disabled>Loading…</button><button id="prizes" class="card side">Rewards</button><button id="share" class="card side">Share</button></div>
   <p id="tip" class="card" hidden></p>
 </div>
 
@@ -55,8 +56,9 @@
   <div class="card panel">
     <h2>Paused</h2>
     <button id="resume" class="go">Keep playing</button>
+    <div class="pair"><button id="prizes2">Rewards</button><button id="looks">Change look</button></div>
     <div class="pair"><button id="sound">Sound: on</button><button id="music">Music: on</button></div>
-    <div class="pair"><button id="looks">Change look</button><button id="share2">Share</button></div>
+    <button id="share2">Share</button>
     <ul>
       <li>Push the stick a little to sneak, and all the way to run.</li>
       <li>Run into a tree to climb it.</li>
@@ -65,6 +67,14 @@
       <li id="silent" hidden>No sound? Turn off Silent Mode in Control Center.</li>
     </ul>
     <button id="reset" class="quiet">Start over</button>
+  </div>
+</div>
+
+<div id="rewards" class="screen" hidden>
+  <div class="card board">
+    <header><h2>Rewards</h2><div class="purse"><i class="coin"></i><span id="purse">0</span></div><button id="rewardsBack">Done</button></header>
+    <div class="tabs"><button id="tabStars">Achievements</button><button id="tabShop">Shop</button></div>
+    <div id="shelf"></div>
   </div>
 </div>
 

@@ -2,7 +2,7 @@
 // With internet it always checks for a newer version first, and gives up after 3 seconds if the connection is poor.
 const CACHE = 'cat-city-2';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-round-512.png',
-  ...['main', 'state', 'build', 'world', 'sky', 'actors', 'player', 'controls', 'town', 'critters', 'props', 'rivals', 'quests', 'fx', 'audio', 'vendor/three.module.min', 'vendor/three.core.min'].map(f => 'js/' + f + '.js')];
+  ...['main', 'state', 'build', 'world', 'sky', 'actors', 'player', 'controls', 'town', 'critters', 'props', 'rivals', 'quests', 'rewards', 'fx', 'audio', 'vendor/three.module.min', 'vendor/three.core.min'].map(f => 'js/' + f + '.js')];
 let useCopy = false;   // decided when the page opens, so one visit never mixes old and new files
 
 self.addEventListener('install', e => e.waitUntil(Promise.all(FILES.map(f => fresh(new URL(f, self.registration.scope).href, 60000))).then(() => self.skipWaiting())));

@@ -9,6 +9,7 @@ import { rivals, fight } from './rivals.js';
 import { look } from './controls.js';
 import { banner, puff } from './fx.js';
 import { sfx } from './audio.js';
+import { checkRewards } from './rewards.js';
 
 const $ = id => document.getElementById(id);
 const theirs = () => rivals.filter(r => !r.won).map(r => r.t), hidden = () => yarn.filter(y => !y.found);
@@ -34,7 +35,7 @@ const heartsFor = (have, all) => Array.from({ length: all }, (_, i) => heart(i <
 let drawn = '';
 export function drawHud() {
   const q = QUESTS[S.quest], hearts = heartsFor(P.hp, MAX_HP);
-  const counts = [['🐟', S.fish], ['🐦', S.birds], ['🐭', S.mice], ['🧶', S.yarn.length + '/' + yarnSpots.length], ['🚩', S.won.length + '/6']].map(([i, n]) => `<span>${i} ${n}</span>`).join('');
+  const counts = [['🐟', S.fish], ['🐦', S.birds], ['🐭', S.mice], ['🧶', S.yarn.length + '/' + yarnSpots.length], ['🚩', S.won.length + '/6']].map(([i, n]) => `<span>${i} ${n}</span>`).join('') + `<span><i class="coin"></i>${S.coins}</span>`;
   const quest = q ? `<b>${q.icon}</b><span>${q.text}<small>${'●'.repeat(q.need > 6 ? 0 : Math.min(q.have(), q.need))}${q.need > 6 ? q.have() + ' of ' + q.need : '<i>' + '●'.repeat(Math.max(0, q.need - q.have())) + '</i>'}</small></span>` : '<b>👑</b><span>You rule Cat City!<small>Play any way you like</small></span>';
   if (hearts + counts + quest === drawn) return; drawn = hearts + counts + quest;
   $('hearts').innerHTML = hearts; $('counts').innerHTML = counts; $('quest').innerHTML = quest;
@@ -44,7 +45,7 @@ hooks.progress = () => {
   if (done && G.playing) {
     setTimeout(() => { const next = QUESTS[S.quest]; sfx.win(); puff(P.x, P.y + 1, P.z, ['#ff5d7d', '#ffd93f', '#5bd1ff', '#9dff7a', '#c78bff'], { n: 36, speed: 4, up: 6, size: .13, life: 1.6, gravity: 5 }); banner('You did it!', next ? 'Next: ' + next.text : 'That was the last challenge. The city is yours!', 3000); }, 650);
   }
-  save(); drawHud();
+  checkRewards(); save(); drawHud();
 };
 
 /* ---------- the bouncing arrow ---------- */

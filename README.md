@@ -39,6 +39,7 @@ python3 -m http.server 8000
 | The city, its blocks and buildings | `js/world.js` |
 | Cats, hats, people and animals | `js/actors.js` |
 | Speed, jumping, climbing | the first lines of `js/player.js` |
+| Achievements, coins and shop prices | `js/rewards.js`, and `price` in `js/actors.js` |
 | Rival cats | `js/rivals.js`, and `RIVALS` in `js/actors.js` |
 | Sounds and music | `js/audio.js` |
 

@@ -16,7 +16,8 @@ const KEY = 'cat-city-save-2';
 const empty = () => ({
   coat: 'ginger', hat: 'none', sound: true, music: true, quest: 0,
   fish: 0, birds: 0, mice: 0, pots: 0, meows: 0, rides: 0, naps: 0,
-  trees: [], yarn: [], won: []
+  trees: [], yarn: [], won: [],
+  coins: 0, stars: [], owned: [], visited: [], trail: 'none', present: '', rewards: false, steals: 0, bounces: 0, kicks: 0
 });
 export const S = empty();
 try {

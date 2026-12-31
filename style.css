@@ -59,6 +59,24 @@ h1 { margin: 0 0 auto; font-size: clamp(46px, min(11vw, 15vh), 124px); line-heig
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 button:focus-visible { outline: 4px solid #3f86d6; outline-offset: 2px; }
 
+/* ---------- coins, achievements and the shop ---------- */
+.coin { display: inline-block; width: 1.05em; height: 1.05em; margin-right: 5px; border-radius: 50%; vertical-align: -.17em; background: radial-gradient(circle at 50% 50%, #ffd84d 0 48%, #e8a512 50%); box-shadow: inset 0 0 0 1.5px #b97a08; }
+#toast { position: absolute; right: var(--r); top: calc(var(--t) + 146px); width: max-content; max-width: 330px; padding: 9px 15px 9px 11px; display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; line-height: 1.2; opacity: 0; transform: translateX(40px); transition: opacity .25s, transform .25s; }
+#toast.on { opacity: 1; transform: none; } #toast b { font-size: 30px; line-height: 1; } #toast small { display: block; font-size: 14px; font-weight: 700; color: var(--soft); } #toast em { font-style: normal; white-space: nowrap; }
+#rewards { background: #3f291bbf; justify-content: center; }
+.board { width: min(900px, 100%); height: 100%; max-height: 760px; display: flex; flex-direction: column; gap: 12px; padding: 18px; text-align: left; }
+.board header { display: flex; align-items: center; gap: 14px; } .board h2 { margin: 0 auto 0 0; font-size: 30px; font-weight: 900; } .purse { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.board button { background: #f0dcbc; border-radius: 14px; font-weight: 800; font-size: 17px; min-height: 48px; padding: 8px 18px; } #rewardsBack { background: var(--red); color: #fff; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .tabs [aria-pressed=true] { background: var(--teal); color: #fff; }
+#shelf { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; display: grid; gap: 10px; align-content: start; } #shelf.stars { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); } #shelf.shop { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+#shelf h3 { margin: 0; font-size: 17px; font-weight: 900; } #shelf p { margin: 0; font-size: 15px; font-weight: 600; color: var(--soft); } #shelf small { font-size: 14px; font-weight: 700; color: var(--soft); }
+.award { display: grid; grid-template-columns: 38px 1fr auto; gap: 11px; align-items: center; padding: 11px 13px; border-radius: 14px; background: #f8e9d0; } .award > b { font-size: 31px; line-height: 1; } .award.full { background: #ffe9a3; }
+.bar { height: 9px; margin-top: 6px; border-radius: 5px; background: #e0cbab; overflow: hidden; } .bar div { height: 100%; border-radius: 5px; background: var(--teal); } .side2 { text-align: right; white-space: nowrap; } #shelf .stars { font-size: 23px; line-height: 1; margin-bottom: 4px; color: #d9c4a3; } .stars .got { color: #eda50f; }
+.item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border-radius: 14px; background: #f8e9d0; text-align: center; } .item.on { box-shadow: inset 0 0 0 4px var(--teal); } .item img { width: 116px; height: 116px; border-radius: 12px; background: linear-gradient(#8ecdf2, #d9f1f7); } .item button { width: 100%; background: var(--teal); color: #fff; } .item button:disabled { background: #dcc9ab; color: #6d5440; cursor: default; } .item small { min-height: 17px; }
+.dots { width: 116px; height: 116px; border-radius: 12px; background: linear-gradient(#8ecdf2, #d9f1f7); display: grid; grid-template-columns: repeat(3, 26px); gap: 9px; place-content: center; } .dots i { width: 26px; height: 26px; border-radius: 50%; }
+/* The rows of cats and hats slide sideways once there are many. */
+#coats, #hats { flex-wrap: nowrap; justify-content: safe center; max-width: 100%; overflow-x: auto; padding: 6px; margin: -6px 0; touch-action: pan-x; scrollbar-width: none; flex-shrink: 0; } #coats button, #hats button { flex-shrink: 0; }
+
 /* On a wide screen, messages sit at the bottom between the controls, so they never hide the action. */
 @media (min-width: 961px) and (min-height: 481px) { #banner { top: auto; bottom: calc(var(--b) + 6px); left: calc(50% - 26px); max-width: calc(100vw - 480px); } }
 /* ---------- upright iPads ---------- */
@@ -73,6 +91,7 @@ button:focus-visible { outline: 4px solid #3f86d6; outline-offset: 2px; }
 }
 /* On a wide, short phone the counters go across the top and the challenge sits beside the hearts. */
 @media (max-height: 480px) { h1 { font-size: 46px; -webkit-text-stroke-width: 9px; } .screen { gap: 8px; padding-top: 10px; padding-bottom: calc(env(safe-area-inset-bottom) + 10px); } #foe { top: var(--t); } #banner { top: auto; bottom: 10px; max-width: calc(100vw - 350px); } }
+@media (max-width: 600px), (max-height: 480px) { #toast { top: calc(var(--t) + 98px); font-size: 14px; max-width: 250px; } #toast b { font-size: 23px; } #toast small { font-size: 12px; } #rewards { padding: 8px; } .board { padding: 11px; gap: 8px; } .board h2 { font-size: 22px; } .board button { min-height: 44px; padding: 6px 12px; font-size: 15px; } #shelf.shop { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); } }
 /* On an upright phone, everything stacks down the left side. */
-@media (max-width: 480px) { #map { width: 78px; height: 78px; } #corner { flex-direction: column-reverse; align-items: flex-end; gap: 7px; } #counts { font-size: 13px; gap: 7px; } #quest { max-width: 66vw; } #foe { top: calc(var(--t) + 142px); left: var(--l); transform: none; } #banner { width: 88vw; top: 30%; } #hintLook { left: 72%; } }
+@media (max-width: 480px) { #toast { top: calc(var(--t) + 184px); } #map { width: 78px; height: 78px; } #corner { flex-direction: column-reverse; align-items: flex-end; gap: 7px; } #counts { font-size: 13px; gap: 7px; } #quest { max-width: 66vw; } #foe { top: calc(var(--t) + 142px); left: var(--l); transform: none; } #banner { width: 88vw; top: 36%; } #hintLook { left: 72%; } }
 @media (prefers-reduced-motion: reduce) { .hint { animation: none; } }
