@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cat City</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Be a cat! Climb trees, catch fish, ride cars and rule the city. Free, with no ads.">
+<meta property="og:title" content="Cat City">
+<meta property="og:description" content="Be a cat! Climb trees, catch fish, ride cars and rule the city.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hamzeh139.github.io/cat-city/">
+<meta property="og:image" content="https://hamzeh139.github.io/cat-city/icons/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cat City">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#4aa8e6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="start">
+<canvas id="c"></canvas>
+
+<div id="hud" hidden>
+  <div id="pops"></div>
+  <div id="stats"><div id="hearts" class="card"></div><div id="counts" class="card"></div></div>
+  <div id="quest" class="card"></div>
+  <div id="foe" class="card" hidden></div>
+  <div id="corner"><canvas id="map" width="256" height="256"></canvas><button id="pauseb" class="card" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+  <div id="aim"><svg viewBox="0 0 48 48"><path d="M24 5 43 40 24 31 5 40z"/></svg></div>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="hintMove" class="hint" hidden>Slide to walk</div>
+  <div id="hintLook" class="hint" hidden>Drag to look around</div>
+  <button class="act" id="bZoom"><svg viewBox="0 0 24 24"><path d="M14 1 4 14h6l-1 9 11-14h-7z"/></svg>Zoom</button>
+  <button class="act" id="bMeow"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 2l5 4a12 12 0 0 1 8 0l5-4 1 9c1 7-4 11-10 11S1 18 2 11zM8 10a1.6 2 0 1 0 .01 0zM16 10a1.6 2 0 1 0 .01 0zM12 14.5c-1.5 0-2 1-2 2s.8 2.5 2 2.5 2-1.5 2-2.5-.5-2-2-2z"/></svg>Meow</button>
+  <button class="act" id="bPaw"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="17" rx="6" ry="5"/><ellipse cx="3.8" cy="11" rx="2.3" ry="3"/><ellipse cx="9" cy="6" rx="2.4" ry="3.3"/><ellipse cx="15" cy="6" rx="2.4" ry="3.3"/><ellipse cx="20.2" cy="11" rx="2.3" ry="3"/></svg>Paw</button>
+  <button class="act" id="bJump"><svg viewBox="0 0 24 24"><path d="M12 2 22 13h-6v9H8v-9H2z"/></svg>Jump</button>
+  <div id="banner" class="card" role="status"></div>
+</div>
+
+<div id="start" class="screen">
+  <h1>Cat City</h1>
+  <div class="row" id="coats"></div>
+  <div class="row" id="hats"></div>
+  <div class="row"><button id="play" class="go" disabled>Loading…</button><button id="share" class="card side">Share</button></div>
+  <p id="tip" class="card" hidden></p>
+</div>
+
+<div id="pause" class="screen" hidden>
+  <div class="card panel">
+    <h2>Paused</h2>
+    <button id="resume" class="go">Keep playing</button>
+    <div class="pair"><button id="sound">Sound: on</button><button id="music">Music: on</button></div>
+    <div class="pair"><button id="looks">Change look</button><button id="share2">Share</button></div>
+    <ul>
+      <li>Push the stick a little to sneak, and all the way to run.</li>
+      <li>Run into a tree to climb it.</li>
+      <li>Paw catches fish, birds and mice, and wins fights.</li>
+      <li>Dogs can’t climb.</li>
+      <li id="silent" hidden>No sound? Turn off Silent Mode in Control Center.</li>
+    </ul>
+    <button id="reset" class="quiet">Start over</button>
+  </div>
+</div>
+
+<div id="oops" class="screen" hidden><div class="card panel"><h2>Cat City can’t start here</h2><p>It needs a newer browser. On an iPad, open Settings, then General, then Software Update. It works on iPadOS 15 and later.</p></div></div>
+<script>
+// If anything stops the game from starting, say so instead of showing an empty screen.
+(function () {
+  function oops() { if (window.catCityReady) return; document.getElementById('oops').hidden = false; document.getElementById('start').hidden = true; }
+  window.addEventListener('error', function (e) { if (!e.target || e.target === window || e.target.tagName === 'SCRIPT') oops(); }, true);
+  window.addEventListener('unhandledrejection', oops);
+})();
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
